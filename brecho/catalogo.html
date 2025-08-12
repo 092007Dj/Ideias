@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="catalogo.css">
+  <title>Catálogo - Moz Change</title>
+  
+</head>
+<body>
+  <h1>Catálogo de Roupas - Moz Change</h1>
+
+  <div class="search-bar">
+    <input type="text" id="busca" placeholder="Buscar peça..." onkeyup="filtrarItens()" />
+  </div>
+
+  <section class="catalogo" id="catalogo">
+    <!-- Itens serão inseridos aqui -->
+  </section>
+
+  <script>
+    const itens = [
+      {
+        id: 1,
+        titulo: "Camisa Branca",
+        descricao: "Camisa casual branca, tamanho M, em ótimo estado.",
+        imagem: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: 2,
+        titulo: "Jaqueta Jeans",
+        descricao: "Jaqueta jeans azul, tamanho G, usada poucas vezes.",
+        imagem: "https://images.unsplash.com/photo-1530845649098-8191b75a0f18?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: 3,
+        titulo: "Vestido Floral",
+        descricao: "Vestido leve com estampa floral, tamanho P, perfeito para o verão.",
+        imagem: "https://images.unsplash.com/photo-1520975697037-14f3aa3344c3?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: 4,
+        titulo: "Calça Jeans Preta",
+        descricao: "Calça preta, tamanho 42, estilo skinny.",
+        imagem: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=400&q=80"
+      }
+    ];
+
+    function renderCatalogo(lista) {
+      const container = document.getElementById('catalogo');
+      container.innerHTML = '';
+
+      lista.forEach(item => {
+        const artigo = document.createElement('article');
+        artigo.classList.add('item-roupa');
+        artigo.innerHTML = `
+          <img src="${item.imagem}" alt="${item.titulo}" />
+          <div class="item-info">
+            <h3>${item.titulo}</h3>
+            <p>${item.descricao}</p>
+            <button class="btn-trocar" onclick="trocar('${item.titulo}')">Trocar</button>
+          </div>
+        `;
+        container.appendChild(artigo);
+      });
+    }
+
+    function trocar(titulo) {
+      alert(`Você demonstrou interesse em trocar pela peça: "${titulo}"`);
+    }
+
+    function filtrarItens() {
+      const termo = document.getElementById('busca').value.toLowerCase();
+      const filtrados = itens.filter(item =>
+        item.titulo.toLowerCase().includes(termo) ||
+        item.descricao.toLowerCase().includes(termo)
+      );
+      renderCatalogo(filtrados);
+    }
+
+    renderCatalogo(itens);
+  </script>
+</body>
+</html>

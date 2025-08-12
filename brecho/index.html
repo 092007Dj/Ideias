@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Moz Change - Troca de Roupas</title>
+</head>
+<body>
+
+  <header>
+    <h1>Moz Change</h1>
+    <div class="user-info" id="userStatus"></div>
+    <nav>
+      <ul>
+        <li><a href="chat.html  ">Início</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="resgistro.html" id="registroLink">Registro</a></li>
+        <li><a href="perfil.html" id="perfilLink" style="display: none;">Perfil</a></li>
+        <li id="loginContainer"><a href="login.html" id="loginBtn">Login</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="search-bar">
+      <input type="text" id="busca" placeholder="Buscar peça..." onkeyup="filtrarItens()" />
+    </div>
+
+    <section class="catalogo" id="catalogo">
+      <!-- Itens adicionados via JS -->
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2025 Moz Change - Plataforma de Troca de Roupas em Moçambique
+  </footer>
+
+  <script>
+    // Lista de itens com IDs únicos
+    const itens = [
+      {
+        id: 1,
+        titulo: "Camisa Branca",
+        descricao: "Camisa casual branca, tamanho M, em ótimo estado.",
+        imagem: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: 2,
+        titulo: "Jaqueta Jeans",
+        descricao: "Jaqueta jeans azul, tamanho G, usada poucas vezes.",
+        imagem: "https://images.unsplash.com/photo-1530845649098-8191b75a0f18?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: 3,
+        titulo: "Vestido Floral",
+        descricao: "Vestido leve com estampa floral, tamanho P, perfeito para o verão.",
+        imagem: "https://images.unsplash.com/photo-1520975697037-14f3aa3344c3?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: 4,
+        titulo: "Calça Jeans Preta",
+        descricao: "Calça preta, tamanho 42, estilo skinny.",
+        imagem: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=400&q=80"
+      }
+    ];
+
+    let dadosInteracao = JSON.parse(localStorage.getItem('dadosInteracao')) || {};
+
+    itens.forEach(item => {
+      if (!dadosInteracao[item.id]) {
+        dadosInteracao[item.id] = {
+          curtidas: 0,
+          comentarios: []
+        };
+      }
+    });
+
+    function salvarDados() {
+      localStorage.setItem('dadosInteracao', JSON.stringify(dadosInteracao));
+    }
+
+    function renderCatalogo(lista) {
+      const container = document.getElementById('catalogo');
+      container.innerHTML = '';
+
+      lista.forEach(item => {
+        const interacao = dadosInteracao[item.id];
+        const artigo = document.createElement('article');
+        artigo.classList.add('item-roupa');
+        artigo.innerHTML = `
+          <img src="${item.imagem}" alt="${item.titulo}" loading="lazy" />
+          <div class="item-info">
+            <h3>${item.titulo}</h3>
+            <p>${item.descricao}</p>
+            <button class="btn-trocar" onclick="trocar('${item.titulo}')">Trocar</button>
+
+            <div style="margin-top: 10px;">
+              <button class="btn-curtir" aria-label="Curtir peça ${item.titulo}" onclick="curtir(${item.id})">
+                ❤️ Curtir (<span id="curtidas-${item.id}">${interacao.curtidas}</span>)
+              </button>
+
+              <button class="btn-compartilhar" aria-label="Compartilhar peça ${item.titulo}" onclick="compartilhar(${item.id})">
+                🔄 Compartilhar
+              </button>
+            </div>
+
+            <div>
+              <form onsubmit="adicionarComentario(event, ${item.id})">
+                <input type="text" id="comentario-input-${item.id}" placeholder="Deixe um comentário..." autocomplete="off" required />
+              </form>
+              <div id="comentarios-${item.id}" class="comentarios-lista"></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(artigo);
+
+        renderizarComentarios(item.id);
+      });
+    }
+
+    function curtir(id) {
+      dadosInteracao[id].curtidas++;
+      document.getElementById(`curtidas-${id}`).textContent = dadosInteracao[id].curtidas;
+      salvarDados();
+    }
+
+    function adicionarComentario(event, id) {
+      event.preventDefault();
+      const input = document.getElementById(`comentario-input-${id}`);
+      const texto = input.value.trim();
+      if (texto.length === 0) return;
+      dadosInteracao[id].comentarios.push(texto);
+      input.value = '';
+      salvarDados();
+      renderizarComentarios(id);
+    }
+
+    function renderizarComentarios(id) {
+      const divComentarios = document.getElementById(`comentarios-${id}`);
+      divComentarios.innerHTML = '';
+      dadosInteracao[id].comentarios.forEach(comentario => {
+        const p = document.createElement('p');
+        p.textContent = comentario;
+        divComentarios.appendChild(p);
+      });
+    }
+
+    function compartilhar(id) {
+      const item = itens.find(i => i.id === id);
+      const urlFake = `https://mozchange.com/item/${id}`;
+      alert(`Compartilhe o link da peça:\n${urlFake}\n\n(Título: ${item.titulo})`);
+    }
+
+    function filtrarItens() {
+      const termo = document.getElementById('busca').value.toLowerCase();
+      const filtrados = itens.filter(item =>
+        item.titulo.toLowerCase().includes(termo) ||
+        item.descricao.toLowerCase().includes(termo)
+      );
+      renderCatalogo(filtrados);
+    }
+
+    function trocar(titulo) {
+      const usuario = localStorage.getItem('usuarioMozChange');
+      if (!usuario) {
+        alert('Você precisa estar logado para demonstrar interesse em troca.');
+        return;
+      }
+      alert(`Você demonstrou interesse em trocar pela peça: "${titulo}"`);
+    }
+
+    // --- Controle de Login e Menu ---
+    const userStatus = document.getElementById('userStatus');
+    const loginBtn = document.getElementById('loginBtn');
+    const perfilLink = document.getElementById('perfilLink');
+    const registroLink = document.getElementById('registroLink');
+    const loginContainer = document.getElementById('loginContainer');
+
+    function checarLogin() {
+      const usuario = localStorage.getItem('usuarioMozChange');
+      if (usuario) {
+        userStatus.textContent = `Olá, ${usuario}!`;
+        perfilLink.style.display = 'inline';
+        registroLink.style.display = 'none';
+        loginContainer.style.display = 'none';
+
+        // Criar botão logout se ainda não existir
+        if (!document.getElementById('logoutBtn')) {
+          const logoutBtn = document.createElement('button');
+          logoutBtn.id = 'logoutBtn';
+          logoutBtn.textContent = 'Sair';
+          logoutBtn.style.marginLeft = '10px';
+          logoutBtn.onclick = () => {
+            if (confirm('Deseja realmente sair?')) {
+              localStorage.removeItem('usuarioMozChange');
+              checarLogin();
+            }
+          };
+          perfilLink.parentNode.appendChild(logoutBtn);
+        }
+      } else {
+        userStatus.textContent = '';
+        perfilLink.style.display = 'none';
+        registroLink.style.display = 'inline';
+        loginContainer.style.display = 'inline';
+
+        // Remover botão logout se existir
+        const logoutBtnExistente = document.getElementById('logoutBtn');
+        if (logoutBtnExistente) {
+          logoutBtnExistente.remove();
+        }
+      }
+    }
+
+    function init() {
+      checarLogin();
+      renderCatalogo(itens);
+    }
+
+    init();
+  </script>
+</body>
+</html>

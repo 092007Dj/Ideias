@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Moz Change</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="text" id="usuario" placeholder="Nome de usuário" required />
+      <input type="password" id="senha" placeholder="Senha" required />
+      <button type="submit">Entrar</button>
+    </form>
+    <p class="link-msg">Ainda não tem conta? <a href="registro.html">Registre-se</a></p>
+    <div id="msgLogin" class="message" style="display:none;"></div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const msgLogin = document.getElementById('msgLogin');
+
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const usuario = document.getElementById('usuario').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+
+      if (!usuario || !senha) {
+        mostrarMensagem('Preencha todos os campos.', 'error');
+        return;
+      }
+
+      let usuarios = JSON.parse(localStorage.getItem('usuariosMozChange')) || {};
+
+      if (!usuarios[usuario]) {
+        mostrarMensagem('Usuário não encontrado.', 'error');
+        return;
+      }
+
+      if (usuarios[usuario].senha !== senha) {
+        mostrarMensagem('Senha incorreta.', 'error');
+        return;
+      }
+
+      // Login bem-sucedido, salva no localStorage o usuário logado
+      localStorage.setItem('usuarioMozChange', usuario);
+
+      mostrarMensagem('Login realizado com sucesso! Redirecionando...', 'success');
+
+      // Redireciona para index.html (home)
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    });
+
+    function mostrarMensagem(msg, tipo) {
+      msgLogin.textContent = msg;
+      msgLogin.className = 'message ' + tipo;
+      msgLogin.style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
+

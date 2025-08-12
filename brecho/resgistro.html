@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registrar - Moz Change</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Registrar</h2>
+    <form id="registroForm">
+      <input type="text" id="usuario" placeholder="Nome de usuário" required />
+      <input type="password" id="senha" placeholder="Senha" required />
+      <button type="submit">Registrar</button>
+    </form>
+    <p class="link-msg">Já tem conta? <a href="login.html">Faça login</a></p>
+    <div id="msgRegistro" class="message" style="display:none;"></div>
+  </div>
+
+  <script>
+    const registroForm = document.getElementById('registroForm');
+    const msgRegistro = document.getElementById('msgRegistro');
+
+    registroForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const usuario = document.getElementById('usuario').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+
+      if (!usuario || !senha) {
+        mostrarMensagem('Preencha todos os campos.', 'error');
+        return;
+      }
+
+      // Recupera usuários do localStorage ou cria vazio
+      let usuarios = JSON.parse(localStorage.getItem('usuariosMozChange')) || {};
+
+      if (usuarios[usuario]) {
+        mostrarMensagem('Usuário já existe. Tente outro nome.', 'error');
+        return;
+      }
+
+      // Salva novo usuário
+      usuarios[usuario] = { senha: senha };
+      localStorage.setItem('usuariosMozChange', JSON.stringify(usuarios));
+
+      mostrarMensagem('Registro feito com sucesso! Redirecionando para login...', 'success');
+
+      // Após 2 segundos, redireciona para login
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 2000);
+    });
+
+    function mostrarMensagem(msg, tipo) {
+      msgRegistro.textContent = msg;
+      msgRegistro.className = 'message ' + tipo;
+      msgRegistro.style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
+

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Perfil - Moz Change</title>
+  <link rel="stylesheet" href="perfi.css" />
+  
+</head>
+<body>
+
+<header>
+  <h1>Perfil de Usuário</h1>
+  <div>
+    <span class="user-info" id="userName"></span>
+    <button id="btnLogout">Sair</button>
+  </div>
+</header>
+
+<section>
+  <h2>Minhas Peças</h2>
+  <div class="minha-lista" id="minhaLista">
+    <!-- Lista das roupas aqui -->
+  </div>
+  <button onclick="window.location.href='index.html'">Voltar para Início</button>
+</section>
+
+<script>
+  // Checar se usuário está logado
+  const usuario = localStorage.getItem('usuarioMozChange');
+  if (!usuario) {
+    alert('Você precisa estar logado para acessar o perfil.');
+    window.location.href = 'login.html';
+  }
+
+  const userNameSpan = document.getElementById('userName');
+  userNameSpan.textContent = `Olá, ${usuario}`;
+
+  // Lista fixa de peças (mesma do index)
+  const minhasPecas = [
+    {
+      titulo: "Camisa Branca",
+      descricao: "Camisa casual branca, tamanho M, em ótimo estado.",
+      imagem: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      titulo: "Jaqueta Jeans",
+      descricao: "Jaqueta jeans azul, tamanho G, usada poucas vezes.",
+      imagem: "https://images.unsplash.com/photo-1530845649098-8191b75a0f18?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      titulo: "Vestido Floral",
+      descricao: "Vestido leve com estampa floral, tamanho P, perfeito para o verão.",
+      imagem: "https://images.unsplash.com/photo-1520975697037-14f3aa3344c3?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      titulo: "Calça Jeans Preta",
+      descricao: "Calça preta, tamanho 42, estilo skinny.",
+      imagem: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=400&q=80"
+    }
+  ];
+
+  const minhaListaDiv = document.getElementById('minhaLista');
+
+  function renderizarPecas(lista) {
+    minhaListaDiv.innerHTML = '';
+    lista.forEach(peca => {
+      const artigo = document.createElement('article');
+      artigo.innerHTML = `
+        <img src="${peca.imagem}" alt="${peca.titulo}" />
+        <div>
+          <h3>${peca.titulo}</h3>
+          <p>${peca.descricao}</p>
+        </div>
+      `;
+      minhaListaDiv.appendChild(artigo);
+    });
+  }
+
+  renderizarPecas(minhasPecas);
+
+  // Logout
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    if (confirm('Deseja realmente sair?')) {
+      localStorage.removeItem('usuarioMozChange');
+      window.location.href = 'index.html';
+    }
+  });
+</script>
+
+</body>
+</html>
+
